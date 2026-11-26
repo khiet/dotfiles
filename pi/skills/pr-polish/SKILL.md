@@ -20,7 +20,7 @@ Done when you can say what each sentence claims.
 
 ## 2. Propose changes
 
-Go sentence by sentence through the rules below, treating each line of a pseudocode or diff block as a sentence. Every rule applies to every sentence; a sentence that already passes them all stays out of the proposal.
+Go sentence by sentence through the rules below. Check each line of a pseudocode block against them too, but propose any fix to the block as one change whose `old` is the whole block, so repeated lines still patch; a block quoting real code, output, or evidence stays verbatim under rule 12. Every rule applies to every sentence; a sentence that already passes them all stays out of the proposal.
 
 1. **So what.** A fact with no consequence gets the link that makes it matter: "copies keep the claim id" becomes "copies keep the claim id, and the account groups by claim id, so their lines were counted as separate services".
 2. **Back-references.** Replace "as before", "the same way", "as above" with the rule they point to.
@@ -30,7 +30,7 @@ Go sentence by sentence through the rules below, treating each line of a pseudoc
 6. **Old behavior names what it couldn't do.** A "Before this" sentence states the old rule's conditions and the case it left stuck: "only when the EHR named a secondary, so a visit with no secondary kept its whole patient balance".
 7. **Edge cases end on the consequence.** Every edge case and risk ends with what goes wrong for the user or the money (merges into one service, under-charges), after the condition that triggers it.
 8. **Keep every limit.** A rewrite carries over each cap and leftover of the old sentence ("at most", "up to", "anything left stays on the patient"); dropping one overstates the change.
-9. **Show amount changes as a worked example.** When the change moves amounts between buckets and the body has no example, propose a small table of synthetic values: one row for the source of truth, one for before, one for after with the deltas. Pick the headline case the PR fixes (the balance reaches $0), not a partial one.
+9. **Show amount changes as a worked example.** When the change moves amounts between buckets and the body has no example, propose a small table of synthetic values: one row for the source of truth, one for before, one for after with the deltas. Pick the case the PR exists to fix, not a partial one. Propose it as a change to the sentence it follows: `old` is that sentence, `new` is the sentence plus the table.
 10. **Cut what a reviewer gets elsewhere**: where code lives (the file list shows it), future tickets that will reuse it, restatements of the diff.
 11. **Keep answers to likely reviewer questions**: whether it holds for every organization or EHR, what is in scope beyond the ticket.
 12. **Evidence, test output, and numbers stay verbatim** unless you can show they are wrong, from the diff, a rerun, or another source you name.
