@@ -20,16 +20,20 @@ Done when you can say what each sentence claims.
 
 ## 2. Propose changes
 
-Go sentence by sentence through the rules below. Every rule applies to every sentence; a sentence that already passes them all stays out of the proposal.
+Go sentence by sentence through the rules below, treating each line of a pseudocode or diff block as a sentence. Every rule applies to every sentence; a sentence that already passes them all stays out of the proposal.
 
 1. **So what.** A fact with no consequence gets the link that makes it matter: "copies keep the claim id" becomes "copies keep the claim id, and the account groups by claim id, so their lines were counted as separate services".
 2. **Back-references.** Replace "as before", "the same way", "as above" with the rule they point to.
-3. **One term per thing.** Use the codebase's term (line vs row, encounter vs visit) and the same one throughout the body.
-4. **Jargon defined at first use**: segment codes (REF*6R), field names, internal notation like `|1`. Drop the notation when plain words do the job.
-5. **Edge cases end on the consequence.** Every edge case and risk ends with what goes wrong for the user or the money (merges into one service, under-charges), after the condition that triggers it.
-6. **Cut what a reviewer gets elsewhere**: where code lives (the file list shows it), future tickets that will reuse it, restatements of the diff.
-7. **Keep answers to likely reviewer questions**: whether it holds for every organization or EHR, what is in scope beyond the ticket.
-8. **Evidence, test output, and numbers stay verbatim** unless you can show they are wrong, from the diff, a rerun, or another source you name.
+3. **One term per thing.** Use the codebase's term (line vs row, encounter vs visit) and the same one throughout the body, prose and pseudocode alike. One verb per action too: "move" and "move back" for the same step read as two steps.
+4. **Jargon defined at first use**: segment codes (REF*6R), field names, code constants (POSTED_IN_EHR), internal notation like `|1`. Drop the notation when plain words do the job.
+5. **Say what the system records.** Replace a metaphor for bookkeeping ("goes back to the insurers", "clears it") with the change to the data: "records the difference as insurer payments", "lowers the patient's balance".
+6. **Old behavior names what it couldn't do.** A "Before this" sentence states the old rule's conditions and the case it left stuck: "only when the EHR named a secondary, so a visit with no secondary kept its whole patient balance".
+7. **Edge cases end on the consequence.** Every edge case and risk ends with what goes wrong for the user or the money (merges into one service, under-charges), after the condition that triggers it.
+8. **Keep every limit.** A rewrite carries over each cap and leftover of the old sentence ("at most", "up to", "anything left stays on the patient"); dropping one overstates the change.
+9. **Show amount changes as a worked example.** When the change moves amounts between buckets and the body has no example, propose a small table of synthetic values: one row for the source of truth, one for before, one for after with the deltas. Pick the headline case the PR fixes (the balance reaches $0), not a partial one.
+10. **Cut what a reviewer gets elsewhere**: where code lives (the file list shows it), future tickets that will reuse it, restatements of the diff.
+11. **Keep answers to likely reviewer questions**: whether it holds for every organization or EHR, what is in scope beyond the ticket.
+12. **Evidence, test output, and numbers stay verbatim** unless you can show they are wrong, from the diff, a rerun, or another source you name.
 
 Show each change as:
 
@@ -42,7 +46,7 @@ Show each change as:
 
 The `inferred` line appears whenever the rewrite states something the body didn't, such as a consequence you traced through the diff, so the user can check it.
 
-Done when every sentence has passed all eight rules or appears in the list. With no changes, report that and stop. Otherwise stop until the user names the approved changes, as given or edited.
+Done when every sentence has passed all twelve rules or appears in the list. With no changes, report that and stop. Otherwise stop until the user names the approved changes, as given or edited.
 
 ## 3. Patch the approved sentences
 
