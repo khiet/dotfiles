@@ -7,6 +7,7 @@ return {
     progress = true,
     auto_check_parent = true,
     fold = true,
+    fold_done = true,
   },
   keys = {
     { "<leader>cc", "<Plug>(tickbox-toggle)",          mode = { "n", "x" }, ft = "markdown", desc = "Toggle task" },
