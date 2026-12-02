@@ -11,8 +11,10 @@ The first word is the issue reference to implement. Anything after it is additio
 
 The shape of the reference picks the tracker:
 
-- A bare number, `#N`, or a github.com issue URL is a GitHub issue in the current repository. Read it with `gh issue view`.
-- A Linear key in either case, such as `ABC-123` or `abc-123`, or a linear.app URL is a Linear issue. Read it with the Linear tools.
+- A bare number, `#N`, or a github.com issue URL is a GitHub issue in the current repository. Read it with `gh issue view --comments`.
+- A Linear key in either case, such as `ABC-123` or `abc-123`, or a linear.app URL is a Linear issue. Read it with the Linear tools, and fetch its comments and embedded images as well, since reading the issue alone returns neither.
+
+The spec is the issue body as its comments amend it, narrowed by the additional instructions. Where a later comment contradicts the body, the comment wins; where the additional instructions contradict either, the instructions win.
 
 Put the reference in every commit message footer (`Closes #N` for GitHub, `Fixes ABC-123` for Linear) so wrap-up, code review, and the PR description can find the spec.
 
@@ -31,7 +33,7 @@ Put the reference in every commit message footer (`Closes #N` for GitHub, `Fixes
 2. Pick the seams to test at from the issue. Use /tdd at those seams.
 3. Typecheck and run the touched test file after each change. Implementation is complete when every acceptance criterion in the issue has a passing test and the full suite is green. A removal is the exception: the compiler enforces it, so test what the removal changed in surviving behavior instead, and keep an absence assertion only for a contract the product still requires.
 4. Commit to the branch.
-5. Run `/wrap_up <issue-ref>`. It sorts review findings itself; carry its "needs your decision" and "out of scope" lists into your final report unchanged.
+5. Run `/wrap_up <issue-ref> <additional instructions>`, so the reviewers judge the branch against the scope you implemented. It sorts review findings itself; carry its "needs your decision" and "out of scope" lists into your final report unchanged.
 6. If the "needs your decision" list is empty and wrap-up reports the tests passing, open the PR. An "out of scope" list alone still opens the PR. Otherwise stop and present the "needs your decision" list.
    - Run `git fetch origin`, then write the PR body with the `pr` skill, from the diff against `origin/main` and the issue, and save it to a temp file. GitHub diffs against `origin/main`, so a stale local `main` would misdescribe the PR.
    - Push the branch.

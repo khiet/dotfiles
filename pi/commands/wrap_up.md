@@ -1,13 +1,15 @@
 ---
 description: Close out a branch after implementation
-argument-hint: "[issue-ref]"
+argument-hint: "[issue-ref] [scope instructions]"
 ---
 
 # Wrap Up
 
 Run the post-implementation pass over the current branch, then lint the whole branch once at the end with auto-fix.
 
-Issue reference, if provided: `$ARGUMENTS`
+Arguments, if provided: `$ARGUMENTS`
+
+The first word is the issue reference. Anything after it is scope instructions: what the implementer was told beyond the issue.
 
 ## Review Findings
 
@@ -35,7 +37,8 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
    - Use the `test-gap` skill with the base as its base ref. Its commit carries a `test:` subject.
 
 4. **Resolve the spec**
-   - The issue is the reference above when given, otherwise the reference in the branch's commit footers. Read it from its tracker and write its contents to a temp file, the spec file.
+   - The issue is the reference above when given, otherwise the reference in the branch's commit footers. Read it from its tracker, comments included, and write its contents to a temp file, the spec file.
+   - Append any scope instructions to the spec file under a heading that says they override the issue where the two conflict. Without this the reviewers report work the instructions excluded as missing.
    - Record `no spec` when there is none. The review still runs and reports the missing spec itself.
 
 5. **Evaluate the pi code review gate**
