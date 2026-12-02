@@ -42,6 +42,7 @@ alias caly="cal -y"
 alias public_ip="curl ipinfo.io/ip"
 alias private_ip="ipconfig getifaddr en0"
 alias dc="docker compose"
+alias gdelremote='git_delete_remote_branches'
 alias cl="claude"
 alias pie="pi --session"
 alias h="herdr"

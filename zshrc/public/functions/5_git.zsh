@@ -8,6 +8,41 @@ gdel() {
   git branch -vv | grep ': gone]' | awk '{print $1}' | xargs -r git branch -D
 }
 
+git_delete_remote_branches() {
+  if (( $# )); then
+    print -u2 'Usage: gdelremote'
+    return 2
+  fi
+
+  local -a refs
+
+  local listing oid ref
+  listing=$(git ls-remote --heads origin) || return
+  while IFS=$'\t' read -r oid ref; do
+    case "$ref" in
+      refs/heads/main|refs/heads/master) ;;
+      refs/heads/*) refs+=("$ref") ;;
+    esac
+  done <<< "$listing"
+
+  if (( ! ${#refs} )); then
+    print 'No branches to delete on origin.'
+    return 0
+  fi
+  print 'Branches to delete from origin:'
+  for ref in "${refs[@]}"; do
+    print -r -- "  - ${ref#refs/heads/}"
+  done
+
+  local answer
+  printf '\nDelete the listed branches? [y/N] '
+  if read -r answer && [[ ${answer:l} == y || ${answer:l} == yes ]]; then
+    git push --no-follow-tags --delete origin "${refs[@]}"
+  else
+    print 'Canceled. No branches deleted.'
+  fi
+}
+
 glg() {
   local query="$1"
   local context="${2:-10}"
