@@ -93,7 +93,7 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
 
 ## Out Of Scope Report
 
-IDs run `S1`, `S2`, ... across the verdicts, so a reply cannot be confused with a decision answer such as `1a`. Print the counts line even when every count is zero, and only the headings and reply options that have items.
+IDs run `S1`, `S2`, ... across the verdicts, so a reply cannot be confused with a decision answer such as `1a`. Print the counts line even when every count is zero, and only the headings that have items. When at least one item is marked Ticket or Check first, print the out of scope reply line with only the applicable options.
 
 ```
 Out of scope: 2 to ticket, 1 to check, 2 dropped
