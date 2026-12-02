@@ -19,8 +19,13 @@ A finding is one reported problem with a location in the diff and the claim made
 - **Needs your decision:** the fix requires a product, API, or architecture choice, or it contradicts the plan the branch is implementing. Present it as a numbered question with lettered options carrying a one-clause trade-off each, two to four options including "leave as is" when viable, exactly one marked `(Recommended)`.
 - **Out of scope:** a pre-existing issue, or a fix that would grow the branch beyond its plan. Give each finding one verdict, by the first that matches, whatever its age or reviewer count:
   - **Ticket:** it has a next step, and either a concrete consequence for a user or the system or committed work still missing. Search the spec's tracker for an existing ticket. With no known tracker, say `tracker unknown`.
-  - **Check first:** a fact that the code, the spec, and the tracker do not answer could make it a ticket. Ask for the deciding fact.
+  - **Check first:** a fact that only the user can verify could make it a ticket, such as their intent or something you cannot access. Say what you checked, then ask for the fact.
   - **Drop:** everything else. Give the reason in a few words.
+
+  Before reporting:
+  1. Check every Check first item you can, however slow. Use the code, git history, PRs, spec, tracker, docs, tests, or any other source you can reach. Change nothing outside the local checkout, and leave the working tree clean.
+  2. Sort each checked item again using what you found.
+  3. Rebuild the whole list and report only that version.
 
 ## Process
 
@@ -106,7 +111,8 @@ Worth a ticket
 
 Check first
   S3. Retry payment has no coupon field; the web has one.
-      Missing fact: is that difference on purpose?
+      Checked: git history, the spec, and the tracker do not say why.
+      Only you can say: is that difference on purpose?
 
 Dropped
 - S4. `query` passed twice (naming only)
@@ -119,7 +125,7 @@ Open a ticket only on a reply:
 
 - `tickets` opens every untracked item under Worth a ticket.
 - A listed ID opens that item, a check or a drop included. For an already tracked item, return its reference.
-- `<ID>: <answer>` re-sorts that item by the answer and reports its new verdict.
+- `<ID>: <answer>` re-sorts that item by the answer and prints the whole out of scope section again, keeping every ID.
 
 When the tracker is unknown, ask which one to use and search it before opening anything.
 
