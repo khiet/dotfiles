@@ -108,7 +108,9 @@ Check first
   S3. Retry payment has no coupon field; the web has one.
       Missing fact: is that difference on purpose?
 
-Dropped: S4 `query` passed twice (naming only); S5 hook returns JSX (precedent).
+Dropped
+- S4. `query` passed twice (naming only)
+- S5. Hook returns JSX (precedent)
 
 Reply "tickets" to open S1, "S3: <answer>" to settle a check, or list IDs to open, e.g. "S1 S4".
 ```
