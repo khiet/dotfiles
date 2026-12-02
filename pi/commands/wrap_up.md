@@ -15,38 +15,12 @@ The first word is the issue reference. Anything after it is scope instructions: 
 
 A finding is one reported problem with a location in the diff and the claim made about it. Treat each item the review reports as one finding however the review groups them (by axis, file, or severity). Sort every finding into one of three buckets. Steps 9, 15, and 16 consume them.
 
-- **Fix now:** a defect in code the current branch touched, where the correct fix is unambiguous and small enough to review in one commit.
+- **Fix now:** a defect in code the current branch touched, where the correct fix is unambiguous and small enough to review in one commit. A missing test for behavior the branch added is one too; when no reliable test is possible, record `unverified: <behavior> (<reason>)` on the suite result line instead.
 - **Needs your decision:** the fix requires a product, API, or architecture choice, or it contradicts the plan the branch is implementing. Present it as a numbered question with lettered options carrying a one-clause trade-off each, two to four options including "leave as is" when viable, exactly one marked `(Recommended)`.
-- **Out of scope:** a pre-existing issue, or a fix that would grow the branch beyond its plan. Give each finding its own item and one verdict:
-  - **Ticket:** you can name a concrete consequence for a user or the system, or committed work that is still missing, and a next step. Search the tracker first; when a ticket already covers it, the next step is that ticket's reference.
-  - **Check first:** one missing fact decides between ticket and drop, and the code, the spec, and the tracker do not answer it. Name the fact as a question.
-  - **Drop:** a preference or cleanup with no concrete consequence. Give the reason in a few words.
-
-  The verdict rests on the consequence alone: a pre-existing issue, or one that only one reviewer reported, can still be a ticket.
-
-Behavior the branch added that no test covers stays with the branch: adding the test is "fix now". When no reliable test is possible, report it on the suite result line as unverified.
-
-Print the out of scope section in this layout. IDs run `S1`, `S2`, ... across all three verdicts, so a reply cannot be confused with a decision answer such as `1a`. Omit a verdict's heading when it has no items, and the reply line when there is nothing to ticket or check.
-
-```
-Out of scope: 2 to ticket, 1 to check, 2 dropped
-
-Worth a ticket
-  S1. Complete and cancel can clash. `Orders::Complete` takes no lock, so a cancelled order could end up completed.
-      Next: lock the order in both paths.
-  S2. The order list runs one query per order, on two endpoints.
-      Next: use the preloaded rows.
-
-Check first
-  S3. Retry payment has no coupon field; the web has one.
-      Missing fact: is that difference on purpose?
-
-Dropped: S4 `query` passed twice (naming only); S5 hook returns JSX (precedent).
-
-Reply "tickets" to open S1 S2, or list the ones you want, e.g. "S1 S4".
-```
-
-Open tickets only on that reply, and only for items the tracker does not already cover.
+- **Out of scope:** a pre-existing issue, or a fix that would grow the branch beyond its plan. Give each finding one verdict, by the first that matches, whatever its age or reviewer count:
+  - **Ticket:** it has a next step, and either a concrete consequence for a user or the system or committed work still missing. Search the spec's tracker for an existing ticket. With no known tracker, say `tracker unknown`.
+  - **Check first:** a fact that the code, the spec, and the tracker do not answer could make it a ticket. Ask for the deciding fact.
+  - **Drop:** everything else. Give the reason in a few words.
 
 ## Process
 
@@ -113,8 +87,39 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
 16. **Report**
     - Print one line per step: `ran` with a one-line result, or `skipped` with the gate that caused it. The smoke line names the screenshot dir so `/pr_screenshots` can find it. Steps 5, 6, and 8 share one pi code review line: `ran` with pi's finding count, or the skip from step 5's format.
     - State the suite result on its own line, from the latest run: step 13, or the step 15 re-run when a smoke fix landed.
-    - After the step lines, two sections on their own, labelled `Needs your decision:` or `Out of scope:`. An empty section reads `Needs your decision: none` on one line; otherwise the decision findings follow on the lines below, and out of scope uses its Review Findings layout. A non-empty decision list stops the run for an answer.
+    - After the step lines, print the decision section, then the out of scope section. The decision section is headed `Needs your decision:` with its findings on the lines below, or reads `Needs your decision: none`. A non-empty decision list stops the run for an answer.
+    - Render the out of scope section as Out Of Scope Report describes. Complete when every finding in the bucket appears under exactly one verdict with its own ID, and the counts match.
     - The branch is finished when the suite passes and the decision list is empty. Say so.
+
+## Out Of Scope Report
+
+IDs run `S1`, `S2`, ... across the verdicts, so a reply cannot be confused with a decision answer such as `1a`. Print the counts line even when every count is zero, and only the headings and reply options that have items.
+
+```
+Out of scope: 2 to ticket, 1 to check, 2 dropped
+
+Worth a ticket
+  S1. Complete and cancel can clash. `Orders::Complete` takes no lock, so a cancelled order could end up completed.
+      Next: lock the order in both paths.
+  S2. The order list runs one query per order, so it slows down as orders grow.
+      Already tracked: #812
+
+Check first
+  S3. Retry payment has no coupon field; the web has one.
+      Missing fact: is that difference on purpose?
+
+Dropped: S4 `query` passed twice (naming only); S5 hook returns JSX (precedent).
+
+Reply "tickets" to open S1, "S3: <answer>" to settle a check, or list IDs to open, e.g. "S1 S4".
+```
+
+Open a ticket only on a reply:
+
+- `tickets` opens every untracked item under Worth a ticket.
+- A listed ID opens that item, a check or a drop included. For an already tracked item, return its reference.
+- `<ID>: <answer>` re-sorts that item by the answer and reports its new verdict.
+
+When the tracker is unknown, ask which one to use and search it before opening anything.
 
 ## Ordering
 

@@ -58,7 +58,7 @@ PR status: <issue> | <draft PR URL, or "not opened" and the reason>
 
 Needs your decision: <none, or wrap-up's list unchanged on the lines below>
 
-Out of scope: <none, or wrap-up's section unchanged, starting with its counts>
+<wrap-up's complete out of scope section, unchanged even when every count is zero>
 
 Wrap-up steps:
 <wrap-up's per-step lines unchanged>
@@ -67,4 +67,4 @@ PR screenshots: <outcome, or "not run" and why>
 Cleanup notes: <leftover branches, worktrees, or files, or none>
 ```
 
-When the decision list is non-empty, close with `Reply with your choices, e.g. "1a 2a".` and what happens after the reply.
+When the decision list is non-empty, close with `Reply with your choices, e.g. "1a 2a".` and what happens after the reply. Only these choices unblock the PR; an out of scope reply is optional and can go in the same message.
