@@ -17,7 +17,36 @@ A finding is one reported problem with a location in the diff and the claim made
 
 - **Fix now:** a defect in code the current branch touched, where the correct fix is unambiguous and small enough to review in one commit.
 - **Needs your decision:** the fix requires a product, API, or architecture choice, or it contradicts the plan the branch is implementing. Present it as a numbered question with lettered options carrying a one-clause trade-off each, two to four options including "leave as is" when viable, exactly one marked `(Recommended)`.
-- **Out of scope:** a pre-existing issue, or a fix that would grow the branch beyond its plan. Use one numbered item per finding, then offer to open tickets for any of them.
+- **Out of scope:** a pre-existing issue, or a fix that would grow the branch beyond its plan. Give each finding its own item and one verdict:
+  - **Ticket:** you can name a concrete consequence for a user or the system, or committed work that is still missing, and a next step. Search the tracker first; when a ticket already covers it, the next step is that ticket's reference.
+  - **Check first:** one missing fact decides between ticket and drop, and the code, the spec, and the tracker do not answer it. Name the fact as a question.
+  - **Drop:** a preference or cleanup with no concrete consequence. Give the reason in a few words.
+
+  The verdict rests on the consequence alone: a pre-existing issue, or one that only one reviewer reported, can still be a ticket.
+
+Behavior the branch added that no test covers stays with the branch: adding the test is "fix now". When no reliable test is possible, report it on the suite result line as unverified.
+
+Print the out of scope section in this layout. IDs run `S1`, `S2`, ... across all three verdicts, so a reply cannot be confused with a decision answer such as `1a`. Omit a verdict's heading when it has no items, and the reply line when there is nothing to ticket or check.
+
+```
+Out of scope: 2 to ticket, 1 to check, 2 dropped
+
+Worth a ticket
+  S1. Complete and cancel can clash. `Orders::Complete` takes no lock, so a cancelled order could end up completed.
+      Next: lock the order in both paths.
+  S2. The order list runs one query per order, on two endpoints.
+      Next: use the preloaded rows.
+
+Check first
+  S3. Retry payment has no coupon field; the web has one.
+      Missing fact: is that difference on purpose?
+
+Dropped: S4 `query` passed twice (naming only); S5 hook returns JSX (precedent).
+
+Reply "tickets" to open S1 S2, or list the ones you want, e.g. "S1 S4".
+```
+
+Open tickets only on that reply, and only for items the tracker does not already cover.
 
 ## Process
 
@@ -84,7 +113,7 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
 16. **Report**
     - Print one line per step: `ran` with a one-line result, or `skipped` with the gate that caused it. The smoke line names the screenshot dir so `/pr_screenshots` can find it. Steps 5, 6, and 8 share one pi code review line: `ran` with pi's finding count, or the skip from step 5's format.
     - State the suite result on its own line, from the latest run: step 13, or the step 15 re-run when a smoke fix landed.
-    - After the step lines, two sections on their own, each headed `Needs your decision:` or `Out of scope:`. An empty section reads `Needs your decision: none` on one line; otherwise its findings follow on the lines below. A non-empty decision list stops the run for an answer.
+    - After the step lines, two sections on their own, labelled `Needs your decision:` or `Out of scope:`. An empty section reads `Needs your decision: none` on one line; otherwise the decision findings follow on the lines below, and out of scope uses its Review Findings layout. A non-empty decision list stops the run for an answer.
     - The branch is finished when the suite passes and the decision list is empty. Say so.
 
 ## Ordering

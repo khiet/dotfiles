@@ -58,7 +58,7 @@ PR status: <issue> | <draft PR URL, or "not opened" and the reason>
 
 Needs your decision: <none, or wrap-up's list unchanged on the lines below>
 
-Out of scope: <none, or wrap-up's list unchanged on the lines below>
+Out of scope: <none, or wrap-up's section unchanged, starting with its counts>
 
 Wrap-up steps:
 <wrap-up's per-step lines unchanged>
