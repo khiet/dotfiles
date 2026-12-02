@@ -17,7 +17,7 @@ A finding is one reported problem with a location in the diff and the claim made
 
 - **Fix now:** a defect in code the current branch touched, where the correct fix is unambiguous and small enough to review in one commit.
 - **Needs your decision:** the fix requires a product, API, or architecture choice, or it contradicts the plan the branch is implementing. Present it as a numbered question with lettered options carrying a one-clause trade-off each, two to four options including "leave as is" when viable, exactly one marked `(Recommended)`.
-- **Out of scope:** a pre-existing issue, or a fix that would grow the branch beyond its plan. List it and offer to open a ticket.
+- **Out of scope:** a pre-existing issue, or a fix that would grow the branch beyond its plan. Use one numbered item per finding, then offer to open tickets for any of them.
 
 ## Process
 
@@ -84,7 +84,7 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
 16. **Report**
     - Print one line per step: `ran` with a one-line result, or `skipped` with the gate that caused it. The smoke line names the screenshot dir so `/pr_screenshots` can find it. Steps 5, 6, and 8 share one pi code review line: `ran` with pi's finding count, or the skip from step 5's format.
     - State the suite result on its own line, from the latest run: step 13, or the step 15 re-run when a smoke fix landed.
-    - After the step lines, two sections on their own, each headed `Needs your decision:` or `Out of scope:` and followed by its findings or `none`. A non-empty decision list stops the run for an answer.
+    - After the step lines, two sections on their own, each headed `Needs your decision:` or `Out of scope:`. An empty section reads `Needs your decision: none` on one line; otherwise its findings follow on the lines below. A non-empty decision list stops the run for an answer.
     - The branch is finished when the suite passes and the decision list is empty. Say so.
 
 ## Ordering

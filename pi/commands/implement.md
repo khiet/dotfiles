@@ -40,3 +40,31 @@ Put the reference in every commit message footer (`Closes #N` for GitHub, `Fixes
    - If `gh pr view` finds no PR, run `gh pr create --draft --title "<Conventional Commits title summarizing the branch>" --base main --body-file <file>`. If a PR exists, print the body and confirm before running `gh pr edit --body-file`, so manual edits survive.
    - Run `/pr_screenshots`. Any skip, such as `Skipped: no UI changes`, is a normal outcome, and a failure does not stop this step; put its outcome in the final report.
    - Run `open <PR-URL>`.
+
+## Final report
+
+End with this layout, whether step 6 opened the PR or stopped. Keep every label, in this order, filling an empty section with `none`. Print it as plain Markdown; the code fence below only delimits the template.
+
+- **Issue:** `#<number>` for GitHub or the uppercase key (`ABC-123`) for Linear, however the issue was supplied.
+- **Summary:** the three bullets, each one short paragraph without nested bullets. Compress the chronology and keep every material caveat, such as a check run without permission.
+- **Wrap-up steps:** only wrap-up's per-step lines. Its suite result goes in `Verification`, and `PR status` stands in for its branch-finished statement.
+
+```
+PR status: <issue> | <draft PR URL, or "not opened" and the reason>
+
+- What changed: <the change, user-visible first>
+- Why: <the problem it solves>
+- Verification: <latest suite result; other checks, and what still needs a human>
+
+Needs your decision: <none, or wrap-up's list unchanged on the lines below>
+
+Out of scope: <none, or wrap-up's list unchanged on the lines below>
+
+Wrap-up steps:
+<wrap-up's per-step lines unchanged>
+
+PR screenshots: <outcome, or "not run" and why>
+Cleanup notes: <leftover branches, worktrees, or files, or none>
+```
+
+When the decision list is non-empty, close with `Reply with your choices, e.g. "1a 2a".` and what happens after the reply.
