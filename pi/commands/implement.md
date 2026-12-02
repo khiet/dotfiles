@@ -39,7 +39,6 @@ Put the reference in every commit message footer (`Closes #N` for GitHub, `Fixes
    - Push the branch.
    - If `gh pr view` finds no PR, run `gh pr create --draft --title "<Conventional Commits title summarizing the branch>" --base main --body-file <file>`. If a PR exists, print the body and confirm before running `gh pr edit --body-file`, so manual edits survive.
    - Run `/pr_screenshots`. Any skip, such as `Skipped: no UI changes`, is a normal outcome, and a failure does not stop this step; put its outcome in the final report.
-   - Run `open <PR-URL>`.
 
 ## Final report
 
