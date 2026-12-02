@@ -7,7 +7,7 @@ argument-hint: "[issue-ref]"
 
 Run the post-implementation pass over the current branch, then lint the whole branch once at the end with auto-fix.
 
-Issue reference, if provided: `$1`
+Issue reference, if provided: `$ARGUMENTS`
 
 ## Review Findings
 
@@ -23,8 +23,8 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
 
 1. **Resolve the branch**
    - `git branch --show-current`. Stop if it prints `main` or nothing (detached HEAD): wrap up needs a feature branch.
-   - `git rev-parse --verify main`. Stop if `main` does not exist.
-   - `git diff main...HEAD --stat`. Stop if it is empty.
+   - Pick the base, the ref every later step diffs against. Run `git fetch origin`; the base is `origin/main` when `git rev-parse --verify origin/main` succeeds, otherwise local `main`. Stop if neither exists. GitHub diffs the PR against `origin/main`, and a local `main` that is behind it would add other people's commits to the diff.
+   - `git diff <base>...HEAD --stat`. Stop if it is empty.
    - `git status --short`. Stop if the working tree is dirty: wrap up needs a committed branch, since later steps commit.
 
 2. **Evaluate the `test-gap` gate**
@@ -32,10 +32,10 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
    - Record the decision and reason.
 
 3. **Run `test-gap`** (if gated in)
-   - Use the `test-gap` skill. Its commit carries a `test:` subject.
+   - Use the `test-gap` skill with the base as its base ref. Its commit carries a `test:` subject.
 
 4. **Resolve the spec**
-   - The issue is `$1` when given, otherwise the reference in the branch's commit footers. Read it from its tracker and write its contents to a temp file, the spec file.
+   - The issue is the reference above when given, otherwise the reference in the branch's commit footers. Read it from its tracker and write its contents to a temp file, the spec file.
    - Record `no spec` when there is none. The review still runs and reports the missing spec itself.
 
 5. **Evaluate the pi code review gate**
@@ -43,11 +43,11 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
    - Record the decision and reason. Every pi code review skip is recorded as `skipped (pi code review: <reason>)`, for example `skipped (pi code review: host is not Claude Code)`.
 
 6. **Start the pi code review** (if gated in)
-   - Run `~/dotfiles/scripts/pi-review.sh <spec file>` as a background command with stdout and stderr captured. Omit the argument when step 4 recorded `no spec`.
+   - Run `~/dotfiles/scripts/pi-review.sh <base> <spec file>` as a background command with stdout and stderr captured. Omit the spec file when step 4 recorded `no spec`.
    - Record a launch failure as a skip in step 5's format.
 
 7. **Run `code-review`**
-   - Use the `code-review` skill with `main` as the fixed point and the spec file as the spec.
+   - Use the `code-review` skill with the base as the fixed point and the spec file as the spec.
    - Hold its findings for step 9.
 
 8. **Collect the pi code review** (if started)
@@ -60,10 +60,10 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
    - Sort every finding through Review Findings. Apply only the "fix now" findings and commit them on their own with a `fix:` or `refactor:` subject. Hold the other two buckets for step 16.
 
 10. **Evaluate the `comment-refactor` gate**
-    - `git diff main...HEAD --unified=0`. Run when the diff adds, modifies, or removes at least one comment line. Record the decision and reason.
+    - `git diff <base>...HEAD --unified=0`. Run when the diff adds, modifies, or removes at least one comment line. Record the decision and reason.
 
 11. **Run `comment-refactor`** (if gated in)
-    - Use the `comment-refactor` skill. Its commit carries a `docs:` subject.
+    - Use the `comment-refactor` skill with the base as its base ref. Its commit carries a `docs:` subject.
 
 12. **Lint**
     - Run the project's linter with auto-fix. Commit anything it changed with a `style:` subject.
@@ -75,7 +75,7 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
     - Run when step 13 passed (or was skipped for lack of a suite) and at least one changed path renders UI, as step 1 of the `smoke-test` skill defines UI. Record the decision and reason; a failed suite is a skip with that gate.
 
 15. **Run `smoke-test`** (if gated in)
-    - Use the `smoke-test` skill.
+    - Use the `smoke-test` skill with the base as its base.
     - Sort its `Failed` findings through Review Findings. Apply only the "fix now" findings, commit them on their own with a `fix:` subject, then re-run step 12's linter and step 13's suite once. Hold the other two buckets for step 16.
 
 16. **Report**
