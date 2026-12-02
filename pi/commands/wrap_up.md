@@ -17,15 +17,10 @@ A finding is one reported problem with a location in the diff and the claim made
 
 - **Fix now:** a defect in code the current branch touched, where the correct fix is unambiguous and small enough to review in one commit. A missing test for behavior the branch added is one too; when no reliable test is possible, record `unverified: <behavior> (<reason>)` on the suite result line instead.
 - **Needs your decision:** the fix requires a product, API, or architecture choice, or it contradicts the plan the branch is implementing. Present it as a numbered question with lettered options carrying a one-clause trade-off each, two to four options including "leave as is" when viable, exactly one marked `(Recommended)`.
-- **Out of scope:** a pre-existing issue, or a fix that would grow the branch beyond its plan. Give each finding one verdict, by the first that matches, whatever its age or reviewer count:
+- **Out of scope:** a pre-existing issue, or a fix that would grow the branch beyond its plan. First look up every fact that could change the finding's verdict, in any source you can reach, until the facts settle it or only the user can supply what is missing. Use read-only access to outside systems. Then give each finding one verdict, by the first that matches, whatever its age or reviewer count:
   - **Ticket:** it has a next step, and either a concrete consequence for a user or the system or committed work still missing. Search the spec's tracker for an existing ticket. With no known tracker, say `tracker unknown`.
-  - **Check first:** a fact that only the user can verify could make it a ticket, such as their intent or something you cannot access. Say what you checked, then ask for the fact.
+  - **Check first:** a fact still missing after that lookup, which only the user can supply, could make it a ticket. Examples are their intent or something you cannot access. Say what you checked, then ask for the fact.
   - **Drop:** everything else. Give the reason in a few words.
-
-  Before reporting:
-  1. Check every Check first item you can, however slow. Use the code, git history, PRs, spec, tracker, docs, tests, or any other source you can reach. Change nothing outside the local checkout, and leave the working tree clean.
-  2. Sort each checked item again using what you found.
-  3. Rebuild the whole list and report only that version.
 
 ## Process
 
@@ -93,7 +88,7 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
     - Print one line per step: `ran` with a one-line result, or `skipped` with the gate that caused it. The smoke line names the screenshot dir so `/pr_screenshots` can find it. Steps 5, 6, and 8 share one pi code review line: `ran` with pi's finding count, or the skip from step 5's format.
     - State the suite result on its own line, from the latest run: step 13, or the step 15 re-run when a smoke fix landed.
     - After the step lines, print the decision section, then the out of scope section. The decision section is headed `Needs your decision:` with its findings on the lines below, or reads `Needs your decision: none`. A non-empty decision list stops the run for an answer.
-    - Render the out of scope section as Out Of Scope Report describes. Complete when every finding in the bucket appears under exactly one verdict with its own ID, and the counts match.
+    - Render the out of scope section as Out Of Scope Report describes. Complete when every finding in the bucket appears under exactly one verdict with its own ID, the counts match, and every Check first item says what was checked and what only the user can answer.
     - The branch is finished when the suite passes and the decision list is empty. Say so.
 
 ## Out Of Scope Report
@@ -125,7 +120,7 @@ Open a ticket only on a reply:
 
 - `tickets` opens every untracked item under Worth a ticket.
 - A listed ID opens that item, a check or a drop included. For an already tracked item, return its reference.
-- `<ID>: <answer>` re-sorts that item by the answer and prints the whole out of scope section again, keeping every ID.
+- `<ID>: <answer>` re-sorts that item. When the answer settles it, print the whole out of scope section again with the same IDs; otherwise name the fact still missing.
 
 When the tracker is unknown, ask which one to use and search it before opening anything.
 
