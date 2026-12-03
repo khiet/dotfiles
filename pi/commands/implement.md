@@ -34,7 +34,7 @@ Put the reference in every commit message footer (`Closes #N` for GitHub, `Fixes
 3. Typecheck and run the touched test file after each change. Implementation is complete when every acceptance criterion in the issue has a passing test and the full suite is green. A removal is the exception: the compiler enforces it, so test what the removal changed in surviving behavior instead, and keep an absence assertion only for a contract the product still requires.
 4. Commit to the branch.
 5. Run `/wrap_up <issue-ref> <additional instructions>`, so the reviewers judge the branch against the scope you implemented. It sorts review findings itself; carry its "needs your decision" and "out of scope" lists into your final report unchanged.
-6. If the "needs your decision" list is empty and wrap-up reports the tests passing, open the PR. An "out of scope" list alone still opens the PR. Otherwise stop and present the "needs your decision" list.
+6. If the "needs your decision" list is empty and wrap-up reports the tests passing, open the PR. An "out of scope" list alone still opens the PR. Otherwise stop and name every unmet gate, asking for choices only when the list has items. After the reply, open the PR once the decisions are resolved and the latest suite passes.
    - Run `git fetch origin`, then write the PR body with the `pr` skill, from the diff against `origin/main` and the issue, and save it to a temp file. GitHub diffs against `origin/main`, so a stale local `main` would misdescribe the PR.
    - Push the branch.
    - If `gh pr view` finds no PR, run `gh pr create --draft --title "<Conventional Commits title summarizing the branch>" --base main --body-file <file>`. If a PR exists, print the body and confirm before running `gh pr edit --body-file`, so manual edits survive.
@@ -42,22 +42,40 @@ Put the reference in every commit message footer (`Closes #N` for GitHub, `Fixes
 
 ## Final report
 
-End with this layout, whether step 6 opened the PR or stopped. Keep every label, in this order, filling an empty section with `none`. Print it as plain Markdown; the code fence below only delimits the template.
+End with this layout when the run finishes, stops early, or waits for an answer after step 1. Keep every label, in this order. Fill an empty section with `none`, and one the run never reached with `not checked`, unless the template names another value. Print it as plain Markdown; the code fence below only delimits the template.
+
+- **Markers:** on each marked line, print the marker and result from its first matching row. Prefix wrap-up's headings in place and keep everything below them verbatim.
+
+  | Line | When | Marker | Result |
+  |---|---|---|---|
+  | PR status | A push, `gh pr create`, or `gh pr edit` failed | ❌ | `code ready, <which> failed: <reason>` |
+  | | An existing PR waits for the user to confirm its body | ✋ | `pushed, confirm the new body` |
+  | | This run created the PR | ✅ | `draft opened` |
+  | | This run pushed to an existing PR | ✅ | `pushed, body updated` or `pushed, body unchanged` |
+  | | Step 6 did not start publishing | ❌ | `not opened: <every reason>` |
+  | Needs your decision | Wrap-up did not report it | ➖ | `not checked` |
+  | | It has items | ✋ | `<count> required` |
+  | | It is empty | ✅ | `none` |
+  | Out of scope | Wrap-up did not report it | ➖ | `not checked` |
+  | | It has a Check first item, or a Worth a ticket item not already tracked | 👀 | wrap-up's counts |
+  | | It has only dropped or already tracked items, or no items | ✅ | wrap-up's counts |
 
 - **Issue:** `#<number>` for GitHub or the uppercase key (`ABC-123`) for Linear, however the issue was supplied.
 - **Summary:** the three bullets, each one short paragraph without nested bullets. Compress the chronology and keep every material caveat, such as a check run without permission.
 - **Wrap-up steps:** only wrap-up's per-step lines. Its suite result goes in `Verification`, and `PR status` stands in for its branch-finished statement.
 
 ```
-PR status: <issue> | <draft PR URL, or "not opened" and the reason>
+<marker> PR status: <result>[ | <PR URL, when known>] | Issue: <issue>
 
 - What changed: <the change, user-visible first>
 - Why: <the problem it solves>
 - Verification: <latest suite result; other checks, and what still needs a human>
 
-Needs your decision: <none, or wrap-up's list unchanged on the lines below>
+<marker> Needs your decision: <result>
+<wrap-up's decision list, if any>
 
-<wrap-up's complete out of scope section, unchanged even when every count is zero>
+<marker> Out of scope: <result>
+<the rest of wrap-up's out of scope section, if any>
 
 Wrap-up steps:
 <wrap-up's per-step lines unchanged>
@@ -66,4 +84,4 @@ PR screenshots: <outcome, or "not run" and why>
 Cleanup notes: <leftover branches, worktrees, or files, or none>
 ```
 
-When the decision list is non-empty, close with `Reply with your choices, e.g. "1a 2a".` and what happens after the reply. Only these choices unblock the PR; an out of scope reply is optional and can go in the same message.
+When the decision list is non-empty, close with `Reply with your choices, e.g. "1a 2a".` and what happens after the reply. An out of scope reply is optional and can go in the same message.
