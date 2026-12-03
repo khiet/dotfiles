@@ -13,6 +13,7 @@ Write the brief to a temp file. It carries:
 - **Pointers**: `path:line` references, the branch or fixed point, a command that reproduces the behavior. pi reads them itself, so point rather than paste. Save evidence from outside the repo, such as a spec from a tracker, to a file and pass it as an attachment in step 2.
 - **Established facts**: what was observed and what was ruled out, each with how it was established.
 - **Answer shape**: verdict first, then evidence as `path:line`, then what pi could not verify.
+- **Limits**: change no files, and report any check that would need a write as unverified.
 
 Give pi observations and constraints, and hold your own conclusion and preferred option for step 3, so pi forms its view before it hears yours.
 
