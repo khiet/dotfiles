@@ -9,7 +9,6 @@
 ## Code
 
 - Comment intent, invariants, and caller obligations; never restate the code. No ticket IDs in comments.
-- When asked to add callouts from a supplied book excerpt or screenshot, copy each callout's exact wording into a plain source comment next to the code it labels.
 
 ## Tests
 
