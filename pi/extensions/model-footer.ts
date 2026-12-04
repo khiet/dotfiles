@@ -90,12 +90,8 @@ export default function modelFooter(pi: ExtensionAPI) {
 
 					const contextUsage = ctx.getContextUsage();
 					const contextWindow = contextUsage?.contextWindow ?? ctx.model?.contextWindow ?? 0;
-					const contextPercentValue = contextUsage?.percent ?? 0;
-					const contextDisplay =
-						contextUsage?.percent === null
-							? `?/${formatTokens(contextWindow)}`
-							: `${contextPercentValue.toFixed(1)}%/${formatTokens(contextWindow)}`;
 					const contextTokens = contextUsage?.tokens;
+					const contextDisplay = `${contextTokens == null ? "?" : formatTokens(contextTokens)}/${formatTokens(contextWindow)}`;
 					if (contextTokens == null) statsParts.push(theme.fg("dim", contextDisplay));
 					else if (contextTokens >= 170_000) statsParts.push(theme.fg("error", contextDisplay));
 					else if (contextTokens >= 100_000) statsParts.push(theme.fg("warning", contextDisplay));
