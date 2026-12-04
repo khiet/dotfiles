@@ -1,5 +1,5 @@
 #!/bin/sh
-# Status line: "<model> · <access path> · <context tokens>/<window>".
+# Status line: "<model> · <access path> · <context tokens>/<window> · <session duration>".
 # The stdin payload has no auth field, so access is inferred from
 # CLAUDE_CODE_USE_BEDROCK; anything else is a Claude subscription.
 input=$(cat)
@@ -23,6 +23,14 @@ context=$(printf '%s' "$input" | jq -r '
     empty
   end
 ')
+# Wall-clock time since the session started, e.g. 45s, 12m, 1h05m.
+duration=$(printf '%s' "$input" | jq -r '
+  (.cost.total_duration_ms // empty) / 1000 | floor
+  | if . >= 3600 then "\(. / 3600 | floor)h\(. % 3600 / 60 | floor | tostring | if length < 2 then "0" + . else . end)m"
+    elif . >= 60 then "\(. / 60 | floor)m"
+    else "\(.)s"
+    end
+')
 
 if [ -n "$CLAUDE_CODE_USE_BEDROCK" ]; then
   access="Amazon Bedrock"
@@ -33,4 +41,7 @@ fi
 printf '%s · %s' "$model" "$access"
 if [ -n "$context" ]; then
   printf ' · %s' "$context"
+fi
+if [ -n "$duration" ]; then
+  printf ' · %s' "$duration"
 fi
