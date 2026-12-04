@@ -1,6 +1,6 @@
 ---
 description: Close out a branch after implementation
-argument-hint: "[issue-ref] [scope instructions]"
+argument-hint: "[issue-ref] [scope instructions] | --run-spec <issue-ref>"
 ---
 
 # Wrap Up
@@ -9,7 +9,7 @@ Run the post-implementation pass over the current branch, then lint the whole br
 
 Arguments, if provided: `$ARGUMENTS`
 
-The first word is the issue reference. Anything after it is scope instructions: what the implementer was told beyond the issue.
+`/implement` passes `--run-spec <issue-ref>` to select the spec it wrote. Otherwise the first word, if present, is the issue reference, and the rest is scope instructions: what the implementer was told beyond the issue.
 
 ## Review Findings
 
@@ -26,7 +26,10 @@ A finding is one reported problem with a location in the diff and the claim made
 
 Do not push. Decide each gate from the diff and report every skip with its gate.
 
+The run dir is `$(git rev-parse --git-dir)/agent-run/`. It holds `findings.md`, the held findings, and `report.md`, the final report. Step 16 and callers such as `/implement` read these files, since the conversation may hold only a summary by then. An empty file counts as missing; `none` in `findings.md` means step 9 finished with nothing held.
+
 1. **Resolve the branch**
+   - Before any check below can stop the run, create the run dir if missing and empty `findings.md` and `report.md` there (`: > <file>`), so the files there are always this run's. Truncate rather than delete; leave `spec.md`, since step 4 reads it. Stop if either file cannot be emptied.
    - `git branch --show-current`. Stop if it prints `main` or nothing (detached HEAD): wrap up needs a feature branch.
    - Pick the base, the ref every later step diffs against. Run `git fetch origin`; the base is `origin/main` when `git rev-parse --verify origin/main` succeeds, otherwise local `main`. Stop if neither exists. GitHub diffs the PR against `origin/main`, and a local `main` that is behind it would add other people's commits to the diff.
    - `git diff <base>...HEAD --stat`. Stop if it is empty.
@@ -40,9 +43,9 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
    - Use the `test-gap` skill with the base as its base ref. Its commit carries a `test:` subject.
 
 4. **Resolve the spec**
-   - The issue is the reference above when given, otherwise the reference in the branch's commit footers. Read it from its tracker, comments included, and write its contents to a temp file, the spec file.
-   - Append any scope instructions to the spec file under a heading that says they override the issue where the two conflict. Without this the reviewers report work the instructions excluded as missing.
-   - Record `no spec` when there is none. The review still runs and reports the missing spec itself.
+   - With `--run-spec`, the spec file is `spec.md` in the run dir. Stop if it is missing: the reviewers need the scope `/implement` used.
+   - Otherwise the issue is the reference above when given, or the reference in the branch's commit footers. Read it from its tracker, comments included, and write its contents to a temp file, the spec file. Append any scope instructions under a heading that says they override the issue where the two conflict. Without this the reviewers report work the instructions excluded as missing.
+   - Record `no spec` when that run finds none. The review still runs and reports the missing spec itself.
 
 5. **Evaluate the pi code review gate**
    - Run when `CLAUDECODE` is `1` in the shell.
@@ -64,6 +67,7 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
 9. **Sort the review findings**
    - Merge the step 7 and step 8 findings. A finding both reviewers report appears once, tagged `(both reviewers)` as higher confidence.
    - Sort every finding through Review Findings. Apply only the "fix now" findings and commit them on their own with a `fix:` or `refactor:` subject. Hold the other two buckets for step 16.
+   - Write the held findings to `findings.md` in the run dir, each under its bucket with everything step 16 prints for it; write `none` when nothing is held. Done when the decision and out of scope sections could be printed from the file alone.
 
 10. **Evaluate the `comment-refactor` gate**
     - `git diff <base>...HEAD --unified=0`. Run when the diff adds, modifies, or removes at least one comment line. Record the decision and reason.
@@ -82,12 +86,13 @@ Do not push. Decide each gate from the diff and report every skip with its gate.
 
 15. **Run `smoke-test`** (if gated in)
     - Use the `smoke-test` skill with the base as its base.
-    - Sort its `Failed` findings through Review Findings. Apply only the "fix now" findings, commit them on their own with a `fix:` subject, then re-run step 12's linter and step 13's suite once. Hold the other two buckets for step 16.
+    - Sort its `Failed` findings through Review Findings. Apply only the "fix now" findings, commit them on their own with a `fix:` subject, then re-run step 12's linter and step 13's suite once. Hold the other two buckets for step 16 by appending them to `findings.md` in step 9's form.
 
 16. **Report**
-    - Print one line per step: `ran` with a one-line result, or `skipped` with the gate that caused it. The smoke line names the screenshot dir so `/pr_screenshots` can find it. Steps 5, 6, and 8 share one pi code review line: `ran` with pi's finding count, or the skip from step 5's format.
+    - Write the report to `report.md` in the run dir under a first line `HEAD: <git rev-parse HEAD>`, then print the same report. The bullets below define it.
+    - It opens with one line per step: `ran` with a one-line result, or `skipped` with the gate that caused it. The smoke line names the screenshot dir so `/pr_screenshots` can find it. Steps 5, 6, and 8 share one pi code review line: `ran` with pi's finding count, or the skip from step 5's format.
     - State the suite result on its own line, from the latest run: step 13, or the step 15 re-run when a smoke fix landed.
-    - After the step lines, print the decision section, then the out of scope section. The decision section is headed `Needs your decision:` with its findings on the lines below, or reads `Needs your decision: none`. A non-empty decision list stops the run for an answer.
+    - After the step lines come the decision section, then the out of scope section, both rendered from `findings.md`. The decision section is headed `Needs your decision:` with its findings on the lines below, or reads `Needs your decision: none`. A non-empty decision list stops the run for an answer once the report is written and printed.
     - Render the out of scope section as Out Of Scope Report describes. Complete when every finding in the bucket appears under exactly one verdict with its own ID, the counts match, and every Check first item says what was checked and what only the user can answer.
     - The branch is finished when the suite passes and the decision list is empty. Say so.
 
