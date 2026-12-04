@@ -1,5 +1,5 @@
 #!/bin/sh
-# Status line: "<model> · <access path> · <context used>%/<window>".
+# Status line: "<model> · <access path> · <context tokens>/<window>".
 # The stdin payload has no auth field, so access is inferred from
 # CLAUDE_CODE_USE_BEDROCK; anything else is a Claude subscription.
 input=$(cat)
@@ -15,8 +15,10 @@ context=$(printf '%s' "$input" | jq -r '
       tostring
     end;
 
+  # Tokens, not used_percentage: that percentage is not measured against
+  # context_window_size, so pairing the two misstates usage.
   if .context_window.context_window_size != null then
-    "\(.context_window.used_percentage // "0.0")%/\(.context_window.context_window_size | compact_tokens)"
+    "\(.context_window.total_input_tokens // 0 | compact_tokens)/\(.context_window.context_window_size | compact_tokens)"
   else
     empty
   end
