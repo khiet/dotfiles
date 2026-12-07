@@ -3,6 +3,9 @@ rex.bind("ctrl+a>c", "client.tab.new")
 rex.bind("ctrl+a>n", "client.tab.next")
 rex.bind("ctrl+a>p", "client.tab.previous")
 
+rex.unbind("cmd+/")
+rex.bind("ctrl+a>b", "client.sidebar.toggle")
+
 rex.bind("ctrl+a>h", "pane.focus", { direction = "left" })
 rex.bind("ctrl+a>j", "pane.focus", { direction = "down" })
 rex.bind("ctrl+a>k", "pane.focus", { direction = "up" })
