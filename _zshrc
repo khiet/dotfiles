@@ -48,6 +48,8 @@ alias pie="pi --session"
 alias h="herdr"
 alias hw="herdr worktree open --branch"
 alias hwl="herdr worktree list | jq '[.result.worktrees[] | {branch, path}]'"
+# Must resolve to the wt shell function (defined below), not the binary, so the cd sticks.
+alias wsc="wt switch --create -x claude"
 
 # ── conditional aliases ──────────────────────────────────────────────
 if command -v bat >/dev/null 2>&1; then
