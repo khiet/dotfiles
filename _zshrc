@@ -49,6 +49,7 @@ alias h="herdr"
 alias hw="herdr worktree open --branch"
 alias hwl="herdr worktree list | jq '[.result.worktrees[] | {branch, path}]'"
 alias wsc="wt switch --create -x claude"
+alias ws="wt switch"
 
 # ── conditional aliases ──────────────────────────────────────────────
 if command -v bat >/dev/null 2>&1; then
