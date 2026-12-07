@@ -48,7 +48,7 @@ alias pie="pi --session"
 alias h="herdr"
 alias hw="herdr worktree open --branch"
 alias hwl="herdr worktree list | jq '[.result.worktrees[] | {branch, path}]'"
-alias wsc="wt switch --create -x claude"
+alias wsc='wt switch --create --config-set "pre-start.copy = \"wt step copy-ignored\""'
 alias ws="wt switch"
 
 # ── conditional aliases ──────────────────────────────────────────────
