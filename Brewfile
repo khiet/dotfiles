@@ -36,6 +36,7 @@ brew "oven-sh/bun/bun"
 brew "git"
 brew "gitleaks"
 brew "lazygit"
+brew "worktrunk"
 brew "delta"
 cask "trailer"
 

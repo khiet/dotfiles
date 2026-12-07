@@ -37,6 +37,9 @@ ln -s ~/dotfiles/rex/_init.lua $XDG_CONFIG_HOME/rex/init.lua
 mkdir -p $XDG_CONFIG_HOME/herdr
 ln -s ~/dotfiles/herdr/_config.toml $XDG_CONFIG_HOME/herdr/config.toml
 
+mkdir -p $XDG_CONFIG_HOME/worktrunk
+ln -s ~/dotfiles/worktrunk/_config.toml $XDG_CONFIG_HOME/worktrunk/config.toml
+
 mkdir -p $XDG_CONFIG_HOME/lazygit
 ln -s ~/dotfiles/lazygit/_config.yml $XDG_CONFIG_HOME/lazygit/config.yml
 
