@@ -1,4 +1,5 @@
 rex.bind("ctrl+a>ctrl+a", "pane.send_key", { key = "ctrl+a" })
+rex.bind("ctrl+a>c", "client.tab.new")
 
 rex.bind("ctrl+a>h", "pane.focus", { direction = "left" })
 rex.bind("ctrl+a>j", "pane.focus", { direction = "down" })
