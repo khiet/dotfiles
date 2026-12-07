@@ -111,6 +111,7 @@ prompt_new_tab_name = false
 # selection inside panes. Set false to hand the mouse back to Ghostty. Pane apps such as lazygit
 # receive mouse events either way when they ask for them.
 mouse_capture = true
+copy_on_select = false
 
 agent_panel_sort = "priority"
 
