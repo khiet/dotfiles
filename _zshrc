@@ -45,9 +45,6 @@ alias dc="docker compose"
 alias gdelremote='git_delete_remote_branches'
 alias cl="claude"
 alias pie="pi --session"
-alias h="herdr"
-alias hw="herdr worktree open --branch"
-alias hwl="herdr worktree list | jq '[.result.worktrees[] | {branch, path}]'"
 alias wsc='wt switch --create --config-set "pre-start.copy = \"wt step copy-ignored\""'
 alias ws="wt switch"
 

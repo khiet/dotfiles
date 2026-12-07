@@ -41,7 +41,6 @@ brew "delta"
 
 # shell and terminal
 brew "nvim"
-brew "herdr"
 brew "fzf"
 brew "starship"
 brew "atuin"
