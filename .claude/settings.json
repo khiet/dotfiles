@@ -60,7 +60,7 @@
       }
     }
   },
-  "theme": "auto",
+  "theme": "dark",
   "editorMode": "vim",
   "preferredNotifChannel": "ghostty",
   "skipAutoPermissionPrompt": true
