@@ -38,7 +38,6 @@ brew "gitleaks"
 brew "lazygit"
 brew "worktrunk"
 brew "delta"
-cask "trailer"
 
 # shell and terminal
 brew "nvim"
