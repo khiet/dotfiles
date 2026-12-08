@@ -47,6 +47,8 @@ alias cl="claude"
 alias pie="pi --session"
 alias wsc='wt switch --create --config-set "pre-start.copy = \"wt step copy-ignored\""'
 alias ws="wt switch"
+alias wl="wt list"
+alias wr="wt remove"
 
 # ── conditional aliases ──────────────────────────────────────────────
 if command -v bat >/dev/null 2>&1; then
