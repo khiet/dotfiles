@@ -47,7 +47,7 @@ alias cl="claude"
 alias pie="pi --session"
 alias wsc='wt switch --create --config-set "pre-start.copy = \"cp -c {{ primary_worktree_path }}/.env* .\""'
 alias ws="wt switch"
-alias wl="wt list"
+alias wl="wt list --config-set 'list.columns=[\"path\",\"branch\",\"status\",\"upstream\",\"commit\",\"message\"]'"
 alias wr="wt remove"
 
 # ── conditional aliases ──────────────────────────────────────────────
