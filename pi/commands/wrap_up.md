@@ -50,7 +50,7 @@ The run dir is `$(git rev-parse --git-dir)/agent-run/`. It holds `findings.md`, 
 
 5. **Evaluate the pi code review gate**
    - Run when `CLAUDECODE` is `1` in the shell.
-   - Record the decision and reason. Every pi code review skip is recorded as `skipped (pi code review: <reason>)`, for example `skipped (pi code review: host is not Claude Code)`.
+   - Record the decision and reason. Every pi code review skip is recorded as `skipped (<reason>)`, for example `skipped (host is not Claude Code)`.
 
 6. **Start the pi code review** (if gated in)
    - Run `~/dotfiles/scripts/pi-review.sh <base> <spec file>` as a background command with stdout and stderr captured. Omit the spec file when step 4 recorded `no spec`.
@@ -90,9 +90,9 @@ The run dir is `$(git rev-parse --git-dir)/agent-run/`. It holds `findings.md`, 
     - Sort its `Failed` findings through Review Findings. Apply only the "fix now" findings, commit them on their own with a `fix:` subject, then re-run step 12's linter and step 13's suite once. Hold the other two buckets for step 17 by appending them to `findings.md` in step 9's form.
 
 16. **Triage out of scope with pi**
-    - Run when `CLAUDECODE` is `1` and `findings.md` holds at least one Ticket or Check first item. Record each skip as `skipped (pi triage: <reason>)`, for example `skipped (pi triage: no ticket or check first items)`.
+    - Run when `CLAUDECODE` is `1` and `findings.md` holds at least one Ticket, Check first, or Drop as rare item. Record each skip as `skipped (<reason>)`, for example `skipped (no ticket, check first, or rare items)`.
     - Use the `consult-pi` skill on those items, all in one neutral brief: per item its ID, claim, location, the facts you looked up from sources pi cannot reach, and the candidate fix or `No fix proposed`. Quote the out of scope rules from Review Findings. Hold back your verdicts, likelihoods, and reasoning. Ask pi, per ID: the condition that causes it or why none can occur; its likelihood; the consequence and whether it recovers; whether the candidate fix is right or a better one exists, such as fixing it upstream; and its own verdict under the quoted rules.
-    - When consult-pi reports no answer, or pi's answer misses an ID or a requested field, keep every verdict and record the skip with its reason, such as `skipped (pi triage: incomplete response for S2)`. Exit 3 stops the run, as consult-pi says.
+    - When consult-pi reports no answer, or pi's answer misses an ID or a requested field, keep every verdict and record the skip with its reason, such as `skipped (incomplete response for S2)`. Exit 3 stops the run, as consult-pi says.
     - In place of consult-pi's chat report, open the cited lines for every pi claim that would change a verdict, likelihood, or fix, and re-sort the item. Your verdict is final. Then compare pi's view with each item's final state and add its pi line to `findings.md`: `pi: agrees.`, or `pi disagrees: <the remaining difference>. Kept: <your evidence, path:line>.` An item whose verdict changed also carries `moved from <old verdict> after pi review` in its reason.
     - Done when every reviewed item carries its pi line, every moved item its move note, and `findings.md` holds the re-sorted buckets. Count for step 17: reviewed is every ID sent, moved is every changed verdict, disputed is every `pi disagrees` line; one item can count as both moved and disputed.
 
