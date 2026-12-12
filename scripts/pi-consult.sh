@@ -23,7 +23,7 @@
 #     own change is blamed on pi.
 set -uo pipefail
 
-MODEL=openai/gpt-6.2-astra:high
+MODEL=openai/gpt-6.3-astra:high
 TOOLS=read,bash,grep,find,ls
 TIMEOUT=900 # seconds, hard limit
 

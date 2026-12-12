@@ -1,11 +1,10 @@
 {
   "defaultProvider": "openai",
-  "defaultModel": "gpt-6.2-astra",
+  "defaultModel": "gpt-6.3-astra",
   "defaultThinkingLevel": "high",
   "enabledModels": [
     "mlx-lm/mlx-community/Qwen3.6-35B-A3B-4bit",
-    "openai/gpt-6.2-astra",
-    "openai/gpt-6.2-sol"
+    "openai/gpt-6.3-astra"
   ],
   "packages": [
     "npm:pi-mcp-adapter",
@@ -14,7 +13,7 @@
     "npm:pi-web-access",
     "npm:pi-prompt-history"
   ],
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.10.0",
   "theme": "dracula",
   "extensions": [
     "-builtin:mcp"
