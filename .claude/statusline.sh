@@ -1,15 +1,17 @@
 #!/bin/sh
-# Status line: "<model> · <access path> · <context tokens>/<window> · <session duration> · <git branch>".
+# Status line: "<model> · <access path> · <context tokens>/<window> · <session duration> · <git branch> · <session ID>".
 # The stdin payload has no auth field, so access is inferred from
 # CLAUDE_CODE_USE_BEDROCK; anything else is a Claude subscription.
 
-# One jq pass emits model, context, duration and working dir, one per line;
+# One jq pass emits model, context, duration, working dir and session ID,
+# one per line;
 # a missing field is an empty line, so every read stays aligned.
 {
   read -r model
   read -r context
   read -r duration
   read -r dir
+  read -r session_id
 } <<EOF
 $(jq -r '
   def compact_tokens:
@@ -42,7 +44,9 @@ $(jq -r '
       end
   end),
 
-  .workspace.current_dir // .cwd // ""
+  .workspace.current_dir // .cwd // "",
+
+  .session_id // ""
 ')
 EOF
 
@@ -59,7 +63,7 @@ else
 fi
 
 line=$model
-for part in "$access" "$context" "$duration" "$branch"; do
+for part in "$access" "$context" "$duration" "$branch" "$session_id"; do
   if [ -n "$part" ]; then
     line="$line · $part"
   fi
