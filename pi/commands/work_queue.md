@@ -72,13 +72,13 @@ Repeat until no ticket is ready. Start the next ticket only once the current one
    - Give a `waiting:` line, naming the action and the result to report, to every unchecked ticket whose next step only the user can take, such as a check on a physical device.
    - Apply each `waiting:` line the user has answered, by the first case that matches. An approved merge: replace the line with `approved: merge at <PR head sha>`. An answer that completes a ticket needing no code: replace the line with `result: <what the user reported>`, close the ticket with that result, and tick it. Any other answer: remove the line and apply the answer.
    - Remove any `blocked:` line whose cause is gone.
-2. **Implement.** Skip to step 4 when the ticket's `implemented:` line equals its PR head. Otherwise, from an up-to-date `main` with a clean tree, dispatch one fresh subagent in the main checkout to run `/implement <ticket-ref> <instructions>`. The instructions are the rules that constrain implementation, the Production section below, and, for a ticket that has a branch, that branch's name with the instruction to continue on it. On every return, run step 3, then act on the final report:
+2. **Implement.** Skip to step 4 when the ticket's `implemented:` line equals its PR head. Otherwise, from an up-to-date `main` with a clean tree, dispatch one fresh subagent in the main checkout to run `/implement <ticket-ref> <instructions>`, and watch it as Stalls describes. The instructions are the rules that constrain implementation, the Production section below, and, for a ticket that has a branch, that branch's name with the instruction to continue on it. On every return, run step 3, then act on the final report:
    - **`✅ PR status` and `✅ Needs your decision`**: write the `PR:` line and `implemented: <PR head sha>`.
    - **`✋` on either line**: answer under Decisions, reply to the subagent (a fresh one with the same instructions plus the answer, when the first is gone), and read the next report the same way.
    - **A stop because the repo changed during a pi run**: stop the whole loop and relay the stderr.
    - **Any other `❌`**: have the subagent clear the named gate once. Still failing, the ticket is blocked with that reason.
 3. **Record the report.** File follow-ups from its out of scope section, as Follow-ups below describes, and copy each `unverified:` item on its suite line, with its reason, to an `unverified:` line under the ticket, replacing the ticket's earlier ones. Done when a re-read of the queue accounts for every Worth a ticket, Check first, and `unverified:` item in this report.
-4. **Get it green.** Have a subagent for the ticket resolve the actionable review findings and fix failing tests and checks, then update `implemented:` to the new head. Every check on the PR counts unless a rule says it does not block a merge; record that one as an `unverified:` line. A blocking check that fails for a cause outside the branch takes no attempts: the ticket is waiting on the user, with the cause as the line. Keep a `fixing: <check>, attempt <n>` line under the ticket; the same failure surviving two attempts makes the ticket blocked, with the failure as the reason.
+4. **Get it green.** Have a subagent for the ticket resolve the actionable review findings and fix failing tests and checks, watched as Stalls describes, then update `implemented:` to the new head. Every check on the PR counts unless a rule says it does not block a merge; record that one as an `unverified:` line. A blocking check that fails for a cause outside the branch takes no attempts: the ticket is waiting on the user, with the cause as the line. Keep a `fixing: <check>, attempt <n>` line under the ticket; the same failure surviving two attempts makes the ticket blocked, with the failure as the reason.
 5. **Merge gate.** When the PR matches the Merge gate below and the ticket has no `approved:` line for the current head, leave the PR open, write the `waiting:` line, and go to step 8. Otherwise mark it ready for review and merge it through the repo's normal path: its allowed merge method, its queue, its required checks and reviews. Wait until the PR reports merged. A PR that path refuses makes the ticket waiting on whatever the path asks for.
 6. **Confirm shipped.** Wait for the `Shipped:` condition to hold for the merge commit. When its run ends any other way than success, or cannot be found, stop the whole loop and report it: later merges would stack on an unverified release.
 7. **Tick the ticket**, switch to `main`, and pull.
@@ -116,6 +116,19 @@ The current ticket's scope stays as its spec defines it.
 Make the routine, reversible decisions yourself, after reading the codebase, its conventions, related tickets, and earlier decisions. When `/implement` stops for a decision, take its recommended option if it is reversible, inside the ticket's scope, and product intent is clear, and record the choice in the PR description. When it asks to replace an existing PR body, confirm once the new body keeps every recorded decision and every passage a human added.
 
 Ask the user when a decision is costly to reverse, product intent is ambiguous, the scope would materially change, or a blocker is beyond your reach. Write the question as the ticket's `waiting:` line, put it in the next report, and move on to the next ready ticket. A waiting or blocked ticket is revisited when step 1 finds its cause resolved, and left alone until then.
+
+## Stalls
+
+A subagent is out from its dispatch until its final report. One that goes quiet, or returns without that report, has stalled, and the ticket's next step is yours.
+
+- **Stay reachable.** Dispatch without blocking this session. Before you yield, make sure something gives you a turn while the subagent is out: the harness's inactivity notice where it has one, otherwise a check you schedule every 30 minutes and cancel on the return. When the harness offers neither, say in the report that this run needs the user to check on it.
+- **Look before acting.** On a notice, a check, or a return without the report, read what the subagent is doing: its running tool calls and recent activity first, then the branch, the working tree, the run dir, and the PR. A running suite, review, or consult is work, and changes none of those files: leave it.
+- **Escalate**, keeping a `stalled:` line under the ticket so a resumed run continues from the same point:
+  1. No sign of work: ask the subagent what is blocking it and to carry on, and write `stalled: asked <time>`. Read its answer as step 2 reads a report.
+  2. Still no sign of work at the next notice or check: stop the subagent, confirm it has stopped, and dispatch a fresh one with the same instructions on the existing branch, keeping its commits and uncommitted changes. Write `stalled: replaced <time>`.
+  3. The fresh one stalls too: stop it, and the ticket is blocked, with what you observed as the reason. When it leaves uncommitted work in the tree, stop the whole loop and report it, leaving the tree as it is: the next ticket needs a clean tree.
+
+Remove the `stalled:` line when a final report arrives.
 
 ## Reporting
 
